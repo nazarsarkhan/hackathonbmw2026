@@ -1,12 +1,13 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useState, useRef, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
 import type { Candidate } from '@/types';
-import { X, Loader2, UserPlus, Sparkles, Globe, FileText } from 'lucide-react';
+import { X, Loader2, UserPlus, Sparkles, Globe, FileText, Building2, Upload, Link2 } from 'lucide-react';
 
 interface CandidateInputProps {
   candidates: Candidate[];
@@ -14,6 +15,14 @@ interface CandidateInputProps {
   onRemove: (id: string) => void;
   onGenerateSynthetic: () => void;
 }
+
+const readFileAsText = (file: File): Promise<string> => {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => resolve((e.target?.result as string) ?? '');
+    reader.readAsText(file);
+  });
+};
 
 export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSynthetic }: CandidateInputProps) {
   // Structured form state
@@ -25,10 +34,21 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState('');
   const [bio, setBio] = useState('');
+  const [isInternal, setIsInternal] = useState(false);
 
   // Paste tab state
   const [pasteText, setPasteText] = useState('');
   const [parsing, setParsing] = useState(false);
+
+  // CV Upload tab state
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvParsing, setCvParsing] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // LinkedIn tab state
+  const [linkedinUrl, setLinkedinUrl] = useState('');
+  const [linkedinSearching, setLinkedinSearching] = useState(false);
+  const [linkedinError, setLinkedinError] = useState('');
 
   // Web research state
   const [researchName, setResearchName] = useState('');
@@ -48,6 +68,7 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
   const resetForm = () => {
     setName(''); setTitle(''); setCompany(''); setYearsExp('');
     setEducation(''); setSkills([]); setSkillInput(''); setBio('');
+    setIsInternal(false);
   };
 
   const handleStructuredSubmit = () => {
@@ -65,6 +86,7 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
       achievements: [],
       bio: bio.trim(),
       source: 'form',
+      isInternal,
     };
     onAdd(candidate);
     resetForm();
@@ -82,6 +104,66 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
       console.error('Parse failed:', err);
     } finally {
       setParsing(false);
+    }
+  };
+
+  // CV Upload handlers
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) setCvFile(file);
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const file = e.dataTransfer.files?.[0];
+    if (file && file.type === 'application/pdf') {
+      setCvFile(file);
+    }
+  };
+
+  const handleCvParse = async () => {
+    if (!cvFile) return;
+    setCvParsing(true);
+    try {
+      const text = await readFileAsText(cvFile);
+      const { runProfileIngestion } = await import('@/agents/profileIngestion');
+      const candidate = await runProfileIngestion(text, 'pdf');
+      onAdd(candidate);
+      setCvFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    } catch (err) {
+      console.error('CV parse failed:', err);
+    } finally {
+      setCvParsing(false);
+    }
+  };
+
+  // LinkedIn handlers
+  const handleLinkedinParse = async () => {
+    setLinkedinError('');
+    const slug = linkedinUrl.match(/linkedin\.com\/in\/([^/?]+)/)?.[1];
+    if (!slug) {
+      setLinkedinError('Please enter a valid LinkedIn profile URL (linkedin.com/in/...)');
+      return;
+    }
+    // Convert slug to name: remove hyphens/underscores, title-case
+    const rawName = slug.replace(/[-_]/g, ' ').replace(/[0-9]+/g, '').trim();
+    const candidateName = rawName
+      .split(' ')
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ') || 'Unknown Candidate';
+
+    setLinkedinSearching(true);
+    try {
+      const { runWebResearch } = await import('@/agents/webResearch');
+      const candidate = await runWebResearch(candidateName, '');
+      onAdd({ ...candidate, source: 'web-research' });
+      setLinkedinUrl('');
+    } catch (err) {
+      console.error('LinkedIn parse failed:', err);
+    } finally {
+      setLinkedinSearching(false);
     }
   };
 
@@ -108,12 +190,18 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
       </div>
 
       <Tabs defaultValue="form">
-        <TabsList className="bg-card border border-border">
+        <TabsList className="bg-card border border-border flex-wrap h-auto gap-0.5">
           <TabsTrigger value="form" className="gap-1.5 text-xs">
             <UserPlus className="size-3.5" /> Structured Form
           </TabsTrigger>
           <TabsTrigger value="paste" className="gap-1.5 text-xs">
             <FileText className="size-3.5" /> Paste Text
+          </TabsTrigger>
+          <TabsTrigger value="cv" className="gap-1.5 text-xs">
+            <Upload className="size-3.5" /> CV Upload
+          </TabsTrigger>
+          <TabsTrigger value="linkedin" className="gap-1.5 text-xs">
+            <Link2 className="size-3.5" /> LinkedIn
           </TabsTrigger>
           <TabsTrigger value="research" className="gap-1.5 text-xs">
             <Globe className="size-3.5" /> Web Research
@@ -171,6 +259,25 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
               <Label className="text-card-foreground">Bio / Summary</Label>
               <Textarea placeholder="Brief professional summary..." value={bio} onChange={(e) => setBio(e.target.value)} rows={3} className={`${inputClasses} resize-none`} />
             </div>
+            {/* Internal / External toggle */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <Switch
+                  id="internal-toggle"
+                  checked={isInternal}
+                  onCheckedChange={setIsInternal}
+                />
+                <Label htmlFor="internal-toggle" className="text-card-foreground flex items-center gap-1.5 cursor-pointer">
+                  <Building2 className="size-3.5 text-blue-400" />
+                  Internal BMW candidate
+                </Label>
+              </div>
+              {isInternal && (
+                <p className="text-xs text-blue-400/80 bg-blue-500/8 border border-blue-500/20 rounded-md px-3 py-2">
+                  Internal candidates are evaluated with tenure and cultural familiarity advantages
+                </p>
+              )}
+            </div>
             <div className="flex justify-end">
               <Button onClick={handleStructuredSubmit} disabled={!name.trim()} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                 Add Candidate
@@ -196,6 +303,90 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
               <Button onClick={handleParse} disabled={!pasteText.trim() || parsing} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
                 {parsing && <Loader2 className="size-4 animate-spin" />}
                 {parsing ? 'Parsing...' : 'Parse with AI'}
+              </Button>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* CV Upload Tab */}
+        <TabsContent value="cv" className="mt-4">
+          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-card-foreground">Upload CV / Resume</Label>
+              <div
+                className="border-2 border-dashed border-border rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
+                onClick={() => fileInputRef.current?.click()}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleDrop}
+              >
+                <Upload className="size-8 mx-auto mb-2 text-muted-foreground" />
+                <p className="text-sm text-foreground font-medium">Drop PDF here or click to browse</p>
+                <p className="text-xs text-muted-foreground mt-1">PDF files only · Max 10MB</p>
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf"
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+            </div>
+            {cvFile && (
+              <div className="flex items-center justify-between bg-muted/40 border border-border rounded-lg px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <FileText className="size-4 text-muted-foreground" />
+                  <div>
+                    <p className="text-sm text-foreground font-medium">{cvFile.name}</p>
+                    <p className="text-xs text-muted-foreground">{(cvFile.size / 1024).toFixed(1)} KB</p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => { setCvFile(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
+                  className="text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X className="size-4" />
+                </button>
+              </div>
+            )}
+            <div className="flex justify-end">
+              <Button
+                onClick={handleCvParse}
+                disabled={!cvFile || cvParsing}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+              >
+                {cvParsing && <Loader2 className="size-4 animate-spin" />}
+                {cvParsing ? 'Extracting & parsing CV...' : 'Parse CV'}
+              </Button>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* LinkedIn Tab */}
+        <TabsContent value="linkedin" className="mt-4">
+          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
+            <div className="space-y-2">
+              <Label className="text-card-foreground">LinkedIn Profile URL</Label>
+              <Input
+                placeholder="https://www.linkedin.com/in/firstname-lastname/"
+                value={linkedinUrl}
+                onChange={(e) => { setLinkedinUrl(e.target.value); setLinkedinError(''); }}
+                className={inputClasses}
+              />
+              {linkedinError && (
+                <p className="text-xs text-red-400">{linkedinError}</p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Paste any LinkedIn profile URL. We'll search for public information about this person.
+              </p>
+            </div>
+            <div className="flex justify-end">
+              <Button
+                onClick={handleLinkedinParse}
+                disabled={!linkedinUrl.trim() || linkedinSearching}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
+              >
+                {linkedinSearching && <Loader2 className="size-4 animate-spin" />}
+                {linkedinSearching ? 'Searching LinkedIn profile...' : 'Parse Profile'}
               </Button>
             </div>
           </div>
@@ -250,7 +441,14 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
                 className="flex items-center justify-between bg-card border border-border rounded-lg px-4 py-3"
               >
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-foreground font-medium text-sm">{c.name}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-foreground font-medium text-sm">{c.name}</span>
+                    {c.isInternal ? (
+                      <Badge className="text-[0.6rem] border bg-blue-500/10 text-blue-400 border-blue-500/30 px-1.5 py-0">Internal</Badge>
+                    ) : (
+                      <Badge className="text-[0.6rem] border bg-muted text-muted-foreground border-border px-1.5 py-0">External</Badge>
+                    )}
+                  </div>
                   <span className="text-muted-foreground text-xs">
                     {c.currentTitle}{c.currentCompany ? ` at ${c.currentCompany}` : ''} — {c.source}
                   </span>

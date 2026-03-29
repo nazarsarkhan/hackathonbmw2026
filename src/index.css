@@ -5,6 +5,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Prevent text overflow in CSS grid cells */
+.grid > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
 @theme {
   --color-bmw-blue: #1d4ed8;
   --color-bmw-light: #3b82f6;
@@ -142,11 +149,16 @@
 
 /* ── Print / PDF Export ───────────────────────────────────────────────────── */
 @media print {
-  /* Hide UI chrome */
+  /* Hide UI chrome: sidebar, header, nav tabs, toolbar buttons, chat, floating buttons */
   [data-slot="sidebar-wrapper"] > [data-slot="sidebar"],
   [data-slot="sidebar-trigger"],
+  [role="tablist"],
   .sticky,
-  button:not(.print-visible) {
+  nav,
+  header,
+  button:not(.print-visible),
+  [data-chat-widget],
+  .fixed {
     display: none !important;
   }
 
@@ -164,24 +176,61 @@
   }
 
   /* Force colors for print */
-  .bg-card, .bg-background {
+  .bg-card, .bg-background, .bg-muted {
     background: white !important;
     border-color: #e2e8f0 !important;
   }
 
   .text-muted-foreground { color: #64748b !important; }
-  .text-foreground { color: #0f172a !important; }
+  .text-foreground, .text-card-foreground { color: #0f172a !important; }
   .text-primary { color: #2563eb !important; }
   .text-green-400 { color: #16a34a !important; }
   .text-red-400 { color: #dc2626 !important; }
+  .text-amber-400 { color: #d97706 !important; }
 
   /* Avoid page breaks inside cards */
-  .bg-card, section, article {
+  .bg-card, section, article, .rounded-xl {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  /* BMW header on every page */
+  /* Page breaks before major sections */
+  h2, h3:first-child {
+    page-break-before: auto;
+  }
+
+  /* BMW board report header */
+  body::before {
+    content: "BMW Group — Confidential Executive Hiring Report";
+    display: block;
+    font-size: 10pt;
+    font-weight: bold;
+    color: #1d4ed8;
+    border-bottom: 2px solid #1d4ed8;
+    padding-bottom: 8px;
+    margin-bottom: 24px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* BMW board report footer with date */
+  body::after {
+    content: "BMW Group — Confidential | Generated " attr(data-print-date);
+    display: block;
+    font-size: 8pt;
+    color: #64748b;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 8px;
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  /* Recommendation highlighted */
+  .bg-gradient-to-r.from-green-500\/5 {
+    background: #f0fdf4 !important;
+    border: 2px solid #16a34a !important;
+  }
+
   @page {
     margin: 1.5cm 2cm;
   }

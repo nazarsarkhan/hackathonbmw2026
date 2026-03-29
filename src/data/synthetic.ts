@@ -64,6 +64,7 @@ export const syntheticCandidates: Candidate[] = [
     achievements: ['Fastest EU L3 certification (BMW 7-Series)', 'Reduced ADAS development cycle by 30%', 'DIN standards committee member'],
     bio: 'Deep automotive veteran with unmatched EU regulatory expertise. Understands BMWs culture and has a proven track record of delivering safety-critical systems on German automotive timelines.',
     source: 'synthetic',
+    isInternal: true,
   },
   {
     id: 'synth-4',
@@ -92,6 +93,7 @@ export const syntheticCandidates: Candidate[] = [
     achievements: ['Samsung autonomous delivery robot (commercial launch in Seoul)', 'Built robotics division from 0 to 200 people', 'Korean Presidential Innovation Award'],
     bio: 'Exceptional general manager with deep APAC market knowledge and cross-cultural leadership experience. Strong on execution and government relations but less AV-specific depth.',
     source: 'synthetic',
+    isInternal: true,
   },
 ];
 
@@ -211,6 +213,7 @@ export const syntheticRankings: CandidateRanking[] = [
     leadershipScore: 72,
     scenarioScore: 82,
     teamFitScore: 90,
+    isInternal: true,
     assessment: {
       candidateId: 'synth-3',
       overallFit: 85,
@@ -311,6 +314,7 @@ export const syntheticRankings: CandidateRanking[] = [
     leadershipScore: 82,
     scenarioScore: 76,
     teamFitScore: 80,
+    isInternal: true,
     assessment: {
       candidateId: 'synth-5',
       overallFit: 70,

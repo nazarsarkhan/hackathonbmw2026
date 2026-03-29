@@ -22,6 +22,7 @@ import type {
   DecisionBrief,
   PipelineStatus,
   AuditEntry,
+  CustomScenarioResult,
 } from '@/types';
 import type { PrecisionMetrics, BenchmarkProfile } from '@/types/precision';
 
@@ -72,6 +73,9 @@ function App() {
   const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
   const [scoreDeltaMap, setScoreDeltaMap] = useState<Record<string, number>>({});
   const [auditLog, setAuditLog] = useState<AuditEntry[]>([]);
+
+  const [customScenarioResult, setCustomScenarioResult] = useState<CustomScenarioResult | null>(null);
+  const [customScenarioLoading, setCustomScenarioLoading] = useState(false);
 
   // Dark mode
   const [dark, setDark] = useState(() => {
@@ -231,6 +235,8 @@ function App() {
     setShortlistedIds([]);
     setScoreDeltaMap({});
     setPipelineStatus(initialPipelineStatus);
+    setCustomScenarioResult(null);
+    setCustomScenarioLoading(false);
     addAudit(makeAudit('session', 'New Analysis Started', ''));
   }, [addAudit]);
 
@@ -291,8 +297,13 @@ function App() {
               .map((r) => [r.candidateId, r.precisionMetrics as PrecisionMetrics])
           )}
           benchmark={benchmark}
+          customScenarioResult={customScenarioResult}
+          customScenarioLoading={customScenarioLoading}
           onShortlistToggle={handleShortlistToggle}
           onAuditExport={() => addAudit(makeAudit('export', 'Rankings Exported', 'CSV download'))}
+          onScenariosChange={handleScenariosChange}
+          onCustomScenarioResult={setCustomScenarioResult}
+          onCustomScenarioLoading={setCustomScenarioLoading}
         />
       )}
     </AppShell>

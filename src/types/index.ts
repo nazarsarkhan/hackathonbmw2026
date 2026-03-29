@@ -11,6 +11,7 @@ export interface Candidate {
   achievements: string[];
   bio: string;
   source: 'form' | 'paste' | 'pdf' | 'web-research' | 'synthetic';
+  isInternal?: boolean;
 }
 
 export interface Role {
@@ -114,6 +115,7 @@ export interface CandidateRanking {
   scenarioAssessment: ScenarioAssessment;
   teamDynamics: TeamDynamicsResult;
   candidateSource?: Candidate['source'];
+  isInternal?: boolean;
   precisionMetrics?: import('./precision').PrecisionMetrics;
 }
 
@@ -171,6 +173,44 @@ export interface AppState {
   rankings: CandidateRanking[];
   brief: DecisionBrief | null;
   pipelineStatus: PipelineStatus;
+}
+
+// ── New feature types ────────────────────────────────────────────────────────
+
+export interface CustomScenarioCandidateResult {
+  candidateId: string;
+  candidateName: string;
+  performanceScore: number;
+  narrative: string;
+  keyStrengths: string[];
+  keyRisks: string[];
+}
+
+export interface CustomScenarioResult {
+  scenarioName: string;
+  scenarioSummary: string;
+  results: CustomScenarioCandidateResult[];
+}
+
+export interface InternalVsExternalPerCandidateNote {
+  candidateId: string;
+  candidateName: string;
+  isInternal: boolean;
+  sourcingNote: string;
+}
+
+export interface InternalVsExternalResult {
+  recommendation: 'internal-first' | 'external-first' | 'balanced' | 'insufficient-internal-pipeline';
+  confidence: number;
+  summary: string;
+  internalAdvantages: string[];
+  externalAdvantages: string[];
+  keyRisk: string;
+  speedEstimate: { internal: string; external: string };
+  costEstimate: { internal: string; external: string };
+  pipelineGrade: 'strong' | 'adequate' | 'thin' | 'none';
+  pipelineNote: string;
+  perCandidateNotes: InternalVsExternalPerCandidateNote[];
 }
 
 export type {

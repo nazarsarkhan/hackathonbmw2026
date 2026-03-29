@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { cn } from '@/lib/utils';
-import { SensitivityMatrix } from './SensitivityMatrix';
-import { computeSensitivityMatrix } from '@/lib/sensitivity';
+import { BiasAudit } from './BiasAudit';
 import type { CandidateRanking } from '@/types';
 import type { BenchmarkProfile, PrecisionMetrics } from '@/types/precision';
 import { ShieldCheck, AlertTriangle, TrendingDown, Database, Activity, Target } from 'lucide-react';
@@ -46,7 +45,6 @@ function DataBar({ score, label }: { score: number; label: string }) {
 }
 
 export function PrecisionDashboard({ rankings, precisionMap, benchmark }: PrecisionDashboardProps) {
-  const matrix = useMemo(() => computeSensitivityMatrix(rankings), [rankings]);
   const sorted = useMemo(() => [...rankings].sort((a, b) => b.overallScore - a.overallScore), [rankings]);
 
   return (
@@ -213,17 +211,11 @@ export function PrecisionDashboard({ rankings, precisionMap, benchmark }: Precis
         })}
       </div>
 
-      {/* Sensitivity analysis */}
+      {/* Bias Audit */}
       {rankings.length >= 2 && (
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <Activity className="size-4 text-primary" />
-            <h4 className="text-sm font-semibold text-foreground">Sensitivity Analysis</h4>
-            <span className="text-xs text-muted-foreground">— how rankings change as composite weights shift</span>
-          </div>
-          <SensitivityMatrix matrix={matrix} />
-        </div>
+        <BiasAudit rankings={rankings} precisionMap={precisionMap} />
       )}
+
     </div>
   );
 }

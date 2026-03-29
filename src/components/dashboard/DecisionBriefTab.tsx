@@ -1,13 +1,22 @@
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import type { DecisionBrief } from '@/types';
-import { FileDown, FileText } from 'lucide-react';
+import type { DecisionBrief, CandidateRanking, Role } from '@/types';
+import { FileDown, FileText, Printer } from 'lucide-react';
 
 interface DecisionBriefTabProps {
   brief: DecisionBrief | null;
+  rankings?: CandidateRanking[];
+  role?: Role | null;
 }
 
-export function DecisionBriefTab({ brief }: DecisionBriefTabProps) {
+export function DecisionBriefTab({
+  brief,
+  rankings = [],
+  role,
+}: DecisionBriefTabProps) {
+  void rankings;
+  void role;
+
   if (!brief) {
     return (
       <div className="flex flex-col items-center justify-center py-16 gap-4 text-muted-foreground">
@@ -26,13 +35,22 @@ export function DecisionBriefTab({ brief }: DecisionBriefTabProps) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold text-foreground">Decision Brief</h2>
-        <Button
-          onClick={handleExport}
-          variant="outline"
-          className="gap-2 border-border text-card-foreground hover:text-foreground"
-        >
-          <FileDown className="size-4" /> Export as PDF
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={handleExport}
+            variant="default"
+            className="gap-2"
+          >
+            <Printer className="size-4" /> Export Board Report
+          </Button>
+          <Button
+            onClick={handleExport}
+            variant="outline"
+            className="gap-2 border-border text-card-foreground hover:text-foreground"
+          >
+            <FileDown className="size-4" /> Export as PDF
+          </Button>
+        </div>
       </div>
 
       {/* Executive Summary */}

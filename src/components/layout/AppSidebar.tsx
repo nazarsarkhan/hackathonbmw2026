@@ -4,7 +4,6 @@ import {
   SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton,
   SidebarSeparator,
 } from '@/components/ui/sidebar';
-import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { ScenarioConfig, Role } from '@/types';
@@ -165,14 +164,37 @@ export function AppSidebar({
                     <span className="text-[0.65rem] text-sidebar-foreground/65 leading-tight flex-1 min-w-0 truncate">{s.name}</span>
                     <span className="text-[0.65rem] text-primary font-semibold tabular-nums shrink-0">{s.weight}%</span>
                   </div>
-                  <Slider
-                    value={[s.weight]}
-                    min={0}
-                    max={100}
-                    onValueChange={(vals) => {
-                      if (Array.isArray(vals) && vals.length > 0) handleSliderChange(s.id, vals[0]);
-                    }}
-                  />
+                  <div className="relative flex items-center h-4">
+                    {/* track background */}
+                    <div className="absolute inset-x-0 h-1 rounded-full bg-muted" />
+                    {/* filled portion */}
+                    <div
+                      className="absolute left-0 h-1 rounded-full bg-primary"
+                      style={{ width: `${s.weight}%` }}
+                    />
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={s.weight}
+                      onChange={(e) => handleSliderChange(s.id, Number(e.target.value))}
+                      className="relative w-full appearance-none bg-transparent cursor-pointer z-10
+                        [&::-webkit-slider-thumb]:appearance-none
+                        [&::-webkit-slider-thumb]:size-3
+                        [&::-webkit-slider-thumb]:rounded-full
+                        [&::-webkit-slider-thumb]:bg-white
+                        [&::-webkit-slider-thumb]:border
+                        [&::-webkit-slider-thumb]:border-ring
+                        [&::-webkit-slider-runnable-track]:bg-transparent
+                        [&::-moz-range-thumb]:size-3
+                        [&::-moz-range-thumb]:rounded-full
+                        [&::-moz-range-thumb]:bg-white
+                        [&::-moz-range-thumb]:border
+                        [&::-moz-range-thumb]:border-solid
+                        [&::-moz-range-thumb]:border-ring
+                        [&::-moz-range-track]:bg-transparent"
+                    />
+                  </div>
                 </div>
               ))}
             </div>

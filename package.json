@@ -1,7 +1,8 @@
 {
-  "name": "bmw-cockpit",
+  "name": "bmw-decision-intelligence-cockpit",
+  "description": "BMW Group Hackathon 2026 — AI-powered executive hiring decision support cockpit",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +13,7 @@
   "dependencies": {
     "@base-ui/react": "^1.3.0",
     "@fontsource-variable/geist": "^5.2.8",
+    "@radix-ui/react-switch": "^1.2.6",
     "@tailwindcss/vite": "^4.2.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

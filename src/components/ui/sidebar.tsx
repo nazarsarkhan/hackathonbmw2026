@@ -105,7 +105,7 @@ export function Sidebar({ className, children, side = 'left', ...props }: Sideba
       data-slot="sidebar"
       data-state={open ? 'expanded' : 'collapsed'}
       className={cn(
-        'relative h-screen shrink-0 overflow-hidden',
+        'sticky top-0 h-screen shrink-0 overflow-hidden self-start',
         'bg-sidebar text-sidebar-foreground border-sidebar-border',
         side === 'left' ? 'border-r' : 'border-l',
         'transition-[width] duration-200 ease-in-out',

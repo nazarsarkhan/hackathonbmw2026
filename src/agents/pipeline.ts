@@ -226,6 +226,7 @@ export async function runPipeline(
         scenarioAssessment: scenario ?? fallbackScenario,
         teamDynamics: teamDynamics ?? fallbackTeam,
         candidateSource: candidate.source,
+        isInternal: candidate.isInternal,
       };
 
       // Build precision metrics (pure math — no API)
