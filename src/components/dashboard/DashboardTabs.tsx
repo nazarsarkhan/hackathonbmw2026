@@ -4,7 +4,6 @@ import { TeamImpactTab } from './TeamImpactTab';
 import { DecisionBriefTab } from './DecisionBriefTab';
 import { ConfidenceGauge } from './ConfidenceGauge';
 import { PrecisionDashboard } from './PrecisionDashboard';
-import { CandidateChat } from './CandidateChat';
 import { CustomScenarioBuilder } from './CustomScenarioBuilder';
 import type {
   CandidateRanking, ScenarioConfig, DecisionBrief, TeamMember, Role, AuditEntry,
@@ -12,6 +11,7 @@ import type {
 } from '@/types';
 import type { PrecisionMetrics, BenchmarkProfile } from '@/types/precision';
 import { Trophy, Users, FileText, ShieldCheck, Sparkles } from 'lucide-react';
+import { CandidateChat } from './CandidateChat';
 
 interface DashboardTabsProps {
   rankings: CandidateRanking[];
@@ -43,34 +43,35 @@ export function DashboardTabs({
 }: DashboardTabsProps) {
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-foreground">Analysis Results</h1>
-          <p className="text-muted-foreground text-sm mt-1">Assessment complete. Explore the results below.</p>
-        </div>
+      <div>
+        <h1 className="text-xl sm:text-2xl font-semibold text-foreground">Analysis Results</h1>
+        <p className="text-muted-foreground text-sm mt-1">Assessment complete. Explore the results below.</p>
       </div>
 
       {/* Confidence gauge — derived algorithmically, zero AI */}
       {rankings.length >= 2 && <ConfidenceGauge rankings={rankings} />}
 
       <Tabs defaultValue="rankings">
-        <TabsList className="bg-card border border-border flex-wrap h-auto gap-0.5">
-          <TabsTrigger value="rankings" className="gap-1.5">
-            <Trophy className="size-3.5" /> Rankings
-          </TabsTrigger>
-          <TabsTrigger value="team" className="gap-1.5">
-            <Users className="size-3.5" /> Team Impact
-          </TabsTrigger>
-          <TabsTrigger value="brief" className="gap-1.5">
-            <FileText className="size-3.5" /> Decision Brief
-          </TabsTrigger>
-          <TabsTrigger value="scenarios" className="gap-1.5">
-            <Sparkles className="size-3.5" /> Scenarios+
-          </TabsTrigger>
-          <TabsTrigger value="precision" className="gap-1.5">
-            <ShieldCheck className="size-3.5" /> Precision
-          </TabsTrigger>
-        </TabsList>
+        {/* Horizontally scrollable on mobile */}
+        <div className="overflow-x-auto pb-px -mx-3 px-3 sm:mx-0 sm:px-0">
+          <TabsList className="bg-card border border-border gap-0.5 min-w-max">
+            <TabsTrigger value="rankings" className="gap-1.5 px-2 sm:px-3 text-xs sm:text-sm">
+              <Trophy className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Rankings</span>
+            </TabsTrigger>
+            <TabsTrigger value="team" className="gap-1.5 px-2 sm:px-3 text-xs sm:text-sm">
+              <Users className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Team Impact</span>
+            </TabsTrigger>
+            <TabsTrigger value="brief" className="gap-1.5 px-2 sm:px-3 text-xs sm:text-sm">
+              <FileText className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Decision Brief</span>
+            </TabsTrigger>
+            <TabsTrigger value="scenarios" className="gap-1.5 px-2 sm:px-3 text-xs sm:text-sm">
+              <Sparkles className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Scenarios+</span>
+            </TabsTrigger>
+            <TabsTrigger value="precision" className="gap-1.5 px-2 sm:px-3 text-xs sm:text-sm">
+              <ShieldCheck className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Precision</span>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         <TabsContent value="rankings" className="mt-6">
           <RankingsTab
@@ -117,7 +118,7 @@ export function DashboardTabs({
         </TabsContent>
       </Tabs>
 
-      {/* Floating AI chat — accessible from anywhere in the dashboard */}
+      {/* Floating AI chat */}
       {rankings.length > 0 && (
         <CandidateChat rankings={rankings} role={role} />
       )}

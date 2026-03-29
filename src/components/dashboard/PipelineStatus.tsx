@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
 import type { PipelineStatus as PipelineStatusType } from '@/types';
 import { Brain, Search, FileCheck, Loader2, Check, AlertCircle } from 'lucide-react';
@@ -38,39 +37,7 @@ function getAgentsForStage(stageKey: string, agents: PipelineStatusType['agents'
   return [];
 }
 
-/** Auto-scrolling streaming text display */
-function StreamingPreview({ text }: { text: string }) {
-  const ref = useRef<HTMLPreElement>(null);
-
-  useEffect(() => {
-    if (ref.current) {
-      ref.current.scrollTop = ref.current.scrollHeight;
-    }
-  }, [text]);
-
-  return (
-    <div className="mt-3 rounded-lg border border-primary/20 bg-black/40 overflow-hidden">
-      <div className="px-3 py-1.5 border-b border-primary/20 flex items-center gap-2">
-        <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-        <span className="text-[0.6rem] font-semibold text-primary/70 uppercase tracking-widest">
-          Live AI Output
-        </span>
-      </div>
-      <pre
-        ref={ref}
-        className="p-3 text-[0.65rem] text-green-400/80 font-mono leading-relaxed whitespace-pre-wrap break-all max-h-40 overflow-y-auto"
-      >
-        {text}
-        <span className="animate-pulse text-primary">▊</span>
-      </pre>
-    </div>
-  );
-}
-
 export function PipelineStatusView({ status }: PipelineStatusProps) {
-  const synthesisAgent = status.agents.decisionSynthesis;
-  const isStreaming =
-    synthesisAgent?.status === 'running' && !!synthesisAgent?.streamingText;
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-8">
@@ -132,12 +99,6 @@ export function PipelineStatusView({ status }: PipelineStatusProps) {
                   </div>
                 )}
 
-                {/* Live streaming preview for synthesis stage */}
-                {stage.key === 'synthesis' && isStreaming && synthesisAgent?.streamingText && (
-                  <div className="w-full">
-                    <StreamingPreview text={synthesisAgent.streamingText} />
-                  </div>
-                )}
               </div>
 
               {/* Connector */}

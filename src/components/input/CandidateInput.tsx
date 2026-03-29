@@ -190,30 +190,33 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
       </div>
 
       <Tabs defaultValue="form">
-        <TabsList className="bg-card border border-border flex-wrap h-auto gap-0.5">
-          <TabsTrigger value="form" className="gap-1.5 text-xs">
-            <UserPlus className="size-3.5" /> Structured Form
-          </TabsTrigger>
-          <TabsTrigger value="paste" className="gap-1.5 text-xs">
-            <FileText className="size-3.5" /> Paste Text
-          </TabsTrigger>
-          <TabsTrigger value="cv" className="gap-1.5 text-xs">
-            <Upload className="size-3.5" /> CV Upload
-          </TabsTrigger>
-          <TabsTrigger value="linkedin" className="gap-1.5 text-xs">
-            <Link2 className="size-3.5" /> LinkedIn
-          </TabsTrigger>
-          <TabsTrigger value="research" className="gap-1.5 text-xs">
-            <Globe className="size-3.5" /> Web Research
-          </TabsTrigger>
-          <TabsTrigger value="synthetic" className="gap-1.5 text-xs">
-            <Sparkles className="size-3.5" /> Generate Synthetic
-          </TabsTrigger>
-        </TabsList>
+        {/* Horizontally scrollable on mobile */}
+        <div className="overflow-x-auto pb-px -mx-3 px-3 sm:mx-0 sm:px-0">
+          <TabsList className="bg-card border border-border gap-0.5 min-w-max">
+            <TabsTrigger value="form" className="gap-1.5 text-xs px-2 sm:px-3">
+              <UserPlus className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Structured Form</span>
+            </TabsTrigger>
+            <TabsTrigger value="paste" className="gap-1.5 text-xs px-2 sm:px-3">
+              <FileText className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Paste Text</span>
+            </TabsTrigger>
+            <TabsTrigger value="cv" className="gap-1.5 text-xs px-2 sm:px-3">
+              <Upload className="size-3.5 shrink-0" /> <span className="hidden sm:inline">CV Upload</span>
+            </TabsTrigger>
+            <TabsTrigger value="linkedin" className="gap-1.5 text-xs px-2 sm:px-3">
+              <Link2 className="size-3.5 shrink-0" /> <span className="hidden sm:inline">LinkedIn</span>
+            </TabsTrigger>
+            <TabsTrigger value="research" className="gap-1.5 text-xs px-2 sm:px-3">
+              <Globe className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Web Research</span>
+            </TabsTrigger>
+            <TabsTrigger value="synthetic" className="gap-1.5 text-xs px-2 sm:px-3">
+              <Sparkles className="size-3.5 shrink-0" /> <span className="hidden sm:inline">Synthetic</span>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
         {/* Structured Form Tab */}
         <TabsContent value="form" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
+          <div className="bg-card border border-border rounded-lg p-4 sm:p-6 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label className="text-card-foreground">Full Name</Label>
@@ -288,7 +291,7 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
 
         {/* Paste Text Tab */}
         <TabsContent value="paste" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
+          <div className="bg-card border border-border rounded-lg p-4 sm:p-6 space-y-4">
             <div className="space-y-2">
               <Label className="text-card-foreground">Paste LinkedIn profile, bio, or resume text</Label>
               <Textarea
@@ -310,11 +313,11 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
 
         {/* CV Upload Tab */}
         <TabsContent value="cv" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
+          <div className="bg-card border border-border rounded-lg p-4 sm:p-6 space-y-4">
             <div className="space-y-2">
               <Label className="text-card-foreground">Upload CV / Resume</Label>
               <div
-                className="border-2 border-dashed border-border rounded-lg p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
+                className="border-2 border-dashed border-border rounded-lg p-5 sm:p-8 text-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-colors"
                 onClick={() => fileInputRef.current?.click()}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleDrop}
@@ -363,7 +366,7 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
 
         {/* LinkedIn Tab */}
         <TabsContent value="linkedin" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
+          <div className="bg-card border border-border rounded-lg p-4 sm:p-6 space-y-4">
             <div className="space-y-2">
               <Label className="text-card-foreground">LinkedIn Profile URL</Label>
               <Input
@@ -394,8 +397,8 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
 
         {/* Web Research Tab */}
         <TabsContent value="research" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-6 space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-card border border-border rounded-lg p-4 sm:p-6 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label className="text-card-foreground">Candidate Name</Label>
                 <Input placeholder="e.g. Satya Nadella" value={researchName} onChange={(e) => setResearchName(e.target.value)} className={inputClasses} />
@@ -416,7 +419,7 @@ export function CandidateInput({ candidates, onAdd, onRemove, onGenerateSyntheti
 
         {/* Generate Synthetic Tab */}
         <TabsContent value="synthetic" className="mt-4">
-          <div className="bg-card border border-border rounded-lg p-6 flex flex-col items-center justify-center py-12 gap-4">
+          <div className="bg-card border border-border rounded-lg p-4 sm:p-6 flex flex-col items-center justify-center py-8 sm:py-12 gap-4">
             <Sparkles className="size-8 text-primary" />
             <p className="text-card-foreground text-center max-w-md">
               Load a set of realistic synthetic candidates for demonstration purposes. This will add pre-built candidate profiles to your evaluation.

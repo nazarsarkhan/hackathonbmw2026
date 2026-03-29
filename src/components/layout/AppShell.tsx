@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import type { ScenarioConfig, Role } from '@/types';
@@ -33,8 +34,19 @@ export function AppShell({
   onToggleTheme,
   onResumeSession,
 }: AppShellProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768);
+
+  // Auto-collapse sidebar when viewport narrows below md breakpoint
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth < 768) setSidebarOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   return (
-    <SidebarProvider>
+    <SidebarProvider open={sidebarOpen} onOpenChange={setSidebarOpen}>
       <AppSidebar
         currentView={currentView}
         wizardStep={wizardStep}
@@ -59,7 +71,7 @@ export function AppShell({
         </div>
         <div className="h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent shrink-0" />
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-8 py-8">
+        <main className="flex-1 max-w-6xl w-full mx-auto px-3 py-4 sm:px-6 sm:py-6 md:px-8 md:py-8">
           {children}
         </main>
       </div>

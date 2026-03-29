@@ -26,6 +26,41 @@ const archetypeTextMap: Record<LeadershipArchetype, string> = {
   Stabilizer: 'text-gray-400',
 };
 
+interface DistributionBlockProps {
+  distribution: Record<LeadershipArchetype, number>;
+  total: number;
+  highlightArchetype?: LeadershipArchetype;
+}
+
+function DistributionBlock({ distribution, total, highlightArchetype }: DistributionBlockProps) {
+  return (
+    <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+      <ArchetypeDonut distribution={distribution} label="members" size={120} />
+      <div className="flex-1 space-y-2 min-w-0 w-full sm:w-auto">
+        {ARCHETYPES.filter((a) => distribution[a] > 0).map((a) => {
+          const isHighlighted = a === highlightArchetype;
+          return (
+            <div key={a} className="space-y-0.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className={cn('font-medium', archetypeTextMap[a], isHighlighted && 'underline decoration-dotted')}>
+                  {a} {isHighlighted && <span className="text-[0.6rem] text-primary ml-1">+1 new</span>}
+                </span>
+                <span className="text-muted-foreground">{distribution[a]}</span>
+              </div>
+              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+                <div
+                  className={cn('h-full rounded-full transition-all duration-300', archetypeColorMap[a])}
+                  style={{ width: `${total > 0 ? (distribution[a] / total) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function TeamImpactTab({ rankings, team }: TeamImpactTabProps) {
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
 
@@ -38,7 +73,7 @@ export function TeamImpactTab({ rankings, team }: TeamImpactTabProps) {
   const projectedDist = { ...currentDist };
   if (selectedArchetype) projectedDist[selectedArchetype]++;
 
-  const totalCurrent  = Object.values(currentDist).reduce((a, b) => a + b, 0);
+  const totalCurrent   = Object.values(currentDist).reduce((a, b) => a + b, 0);
   const totalProjected = Object.values(projectedDist).reduce((a, b) => a + b, 0);
 
   const teamDynamics = selectedRanking?.teamDynamics;
@@ -46,13 +81,13 @@ export function TeamImpactTab({ rankings, team }: TeamImpactTabProps) {
   return (
     <div className="space-y-6">
       {/* Candidate selector */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {rankings.map((r) => (
           <button
             key={r.candidateId}
             onClick={() => setSelectedCandidateId(selectedCandidateId === r.candidateId ? null : r.candidateId)}
             className={cn(
-              'px-4 py-2 rounded-lg text-sm font-medium transition-all border',
+              'px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all border',
               selectedCandidateId === r.candidateId
                 ? 'bg-primary/15 text-primary border-primary/30'
                 : 'bg-card text-muted-foreground border-border hover:text-foreground'
@@ -71,23 +106,7 @@ export function TeamImpactTab({ rankings, team }: TeamImpactTabProps) {
           {totalCurrent === 0 ? (
             <p className="text-muted-foreground text-xs">No team members added.</p>
           ) : (
-            <div className="flex items-center gap-6">
-              <ArchetypeDonut distribution={currentDist} label="members" size={140} />
-              <div className="flex-1 space-y-2 min-w-0">
-                {ARCHETYPES.filter((a) => currentDist[a] > 0).map((a) => (
-                  <div key={a} className="space-y-0.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className={cn('font-medium', archetypeTextMap[a])}>{a}</span>
-                      <span className="text-muted-foreground">{currentDist[a]}</span>
-                    </div>
-                    <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                      <div className={cn('h-full rounded-full', archetypeColorMap[a])}
-                        style={{ width: `${totalCurrent > 0 ? (currentDist[a] / totalCurrent) * 100 : 0}%` }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <DistributionBlock distribution={currentDist} total={totalCurrent} />
           )}
         </div>
 
@@ -97,28 +116,7 @@ export function TeamImpactTab({ rankings, team }: TeamImpactTabProps) {
             {selectedRanking ? `With ${selectedRanking.candidateName}` : 'Projected Balance'}
           </h3>
           {selectedRanking ? (
-            <div className="flex items-center gap-6">
-              <ArchetypeDonut distribution={projectedDist} label="members" size={140} />
-              <div className="flex-1 space-y-2 min-w-0">
-                {ARCHETYPES.filter((a) => projectedDist[a] > 0).map((a) => {
-                  const isNew = a === selectedArchetype;
-                  return (
-                    <div key={a} className="space-y-0.5">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className={cn('font-medium', archetypeTextMap[a], isNew && 'underline decoration-dotted')}>
-                          {a} {isNew && <span className="text-[0.6rem] text-primary ml-1">+1 new</span>}
-                        </span>
-                        <span className="text-muted-foreground">{projectedDist[a]}</span>
-                      </div>
-                      <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-                        <div className={cn('h-full rounded-full transition-all duration-300', archetypeColorMap[a])}
-                          style={{ width: `${totalProjected > 0 ? (projectedDist[a] / totalProjected) * 100 : 0}%` }} />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <DistributionBlock distribution={projectedDist} total={totalProjected} highlightArchetype={selectedArchetype} />
           ) : (
             <div className="flex items-center justify-center h-40 text-muted-foreground text-sm">
               Select a candidate above to see projected team composition.

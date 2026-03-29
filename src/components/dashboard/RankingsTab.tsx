@@ -122,87 +122,89 @@ export function RankingsTab({
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <button
-          onClick={() => setShowShortlistOnly((v) => !v)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-            showShortlistOnly
-              ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
-              : 'bg-card text-muted-foreground border-border hover:text-foreground'
-          }`}
-        >
-          <Star className={`size-3.5 ${showShortlistOnly ? 'fill-purple-400' : ''}`} />
-          Shortlisted
-          {shortlistedIds.length > 0 && (
-            <span className="ml-0.5 bg-purple-500/20 text-purple-400 rounded-full px-1.5 py-0 text-[0.6rem]">
-              {shortlistedIds.length}
-            </span>
-          )}
-        </button>
-
-        {/* Compare mode indicator */}
-        {compareIds.length > 0 && (
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        {/* Filter buttons group */}
+        <div className="flex items-center gap-2 flex-wrap">
           <button
-            onClick={() => { setShowComparison(true); }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-              compareIds.length === 2
-                ? 'bg-primary/15 text-primary border-primary/30'
-                : 'bg-card text-muted-foreground border-border'
-            }`}
-          >
-            <GitCompare className="size-3.5" />
-            Compare ({compareIds.length}/2)
-            {compareIds.length > 0 && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setCompareIds([]); setShowComparison(false); }}
-                className="ml-1 text-muted-foreground hover:text-foreground"
-              >
-                ×
-              </button>
-            )}
-          </button>
-        )}
-
-        {/* Heatmap toggle */}
-        <button
-          onClick={() => setShowHeatmap((v) => !v)}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-            showHeatmap
-              ? 'bg-orange-500/15 text-orange-400 border-orange-500/30'
-              : 'bg-card text-muted-foreground border-border hover:text-foreground'
-          }`}
-        >
-          <Flame className="size-3.5" /> Heatmap
-        </button>
-
-        {/* Ideal candidate ghost toggle */}
-        {benchmark && (
-          <button
-            onClick={() => setShowIdealGhost((v) => !v)}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-              showIdealGhost
-                ? 'bg-primary/15 text-primary border-primary/30'
+            onClick={() => setShowShortlistOnly((v) => !v)}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              showShortlistOnly
+                ? 'bg-purple-500/15 text-purple-400 border-purple-500/30'
                 : 'bg-card text-muted-foreground border-border hover:text-foreground'
             }`}
           >
-            <Ghost className="size-3.5" /> Ideal Profile
+            <Star className={`size-3.5 ${showShortlistOnly ? 'fill-purple-400' : ''}`} />
+            <span className="hidden sm:inline">Shortlisted</span>
+            {shortlistedIds.length > 0 && (
+              <span className="bg-purple-500/20 text-purple-400 rounded-full px-1.5 py-0 text-[0.6rem]">
+                {shortlistedIds.length}
+              </span>
+            )}
           </button>
-        )}
 
-        <div className="flex-1" />
+          {/* Compare mode indicator */}
+          {compareIds.length > 0 && (
+            <button
+              onClick={() => { setShowComparison(true); }}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                compareIds.length === 2
+                  ? 'bg-primary/15 text-primary border-primary/30'
+                  : 'bg-card text-muted-foreground border-border'
+              }`}
+            >
+              <GitCompare className="size-3.5" />
+              <span className="hidden sm:inline">Compare</span> ({compareIds.length}/2)
+              <button
+                onClick={(e) => { e.stopPropagation(); setCompareIds([]); setShowComparison(false); }}
+                className="ml-0.5 text-muted-foreground hover:text-foreground"
+              >
+                ×
+              </button>
+            </button>
+          )}
 
-        <button
-          onClick={() => setShowHints((v) => !v)}
-          className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground border border-border hover:bg-muted transition-colors"
-          title="Keyboard shortcuts"
-        >
-          <Keyboard className="size-3.5" />
-        </button>
+          {/* Heatmap toggle */}
+          <button
+            onClick={() => setShowHeatmap((v) => !v)}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+              showHeatmap
+                ? 'bg-orange-500/15 text-orange-400 border-orange-500/30'
+                : 'bg-card text-muted-foreground border-border hover:text-foreground'
+            }`}
+          >
+            <Flame className="size-3.5" /> <span className="hidden sm:inline">Heatmap</span>
+          </button>
 
-        <Button onClick={handleExport} variant="outline" size="sm"
-          className="gap-1.5 text-xs h-7 border-border text-muted-foreground hover:text-foreground">
-          <Download className="size-3.5" /> Export CSV
-        </Button>
+          {/* Ideal candidate ghost toggle */}
+          {benchmark && (
+            <button
+              onClick={() => setShowIdealGhost((v) => !v)}
+              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                showIdealGhost
+                  ? 'bg-primary/15 text-primary border-primary/30'
+                  : 'bg-card text-muted-foreground border-border hover:text-foreground'
+              }`}
+            >
+              <Ghost className="size-3.5" /> <span className="hidden sm:inline">Ideal</span>
+            </button>
+          )}
+        </div>
+
+        {/* Action buttons group — always stays on the right */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            onClick={() => setShowHints((v) => !v)}
+            className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs text-muted-foreground hover:text-foreground border border-border hover:bg-muted transition-colors"
+            title="Keyboard shortcuts"
+          >
+            <Keyboard className="size-3.5" />
+          </button>
+
+          <Button onClick={handleExport} variant="outline" size="sm"
+            className="gap-1.5 text-xs h-7 border-border text-muted-foreground hover:text-foreground">
+            <Download className="size-3.5" /> <span className="hidden sm:inline">Export CSV</span>
+          </Button>
+        </div>
       </div>
 
       {/* Keyboard hints */}
@@ -247,15 +249,15 @@ export function RankingsTab({
       )}
 
       {/* Column Headers */}
-      <div className="flex items-center gap-4 px-6 text-xs text-muted-foreground font-medium">
-        <span className="w-8">#</span>
+      <div className="flex items-center gap-2 sm:gap-4 px-3 sm:px-6 text-xs text-muted-foreground font-medium">
+        <span className="w-8 shrink-0">#</span>
         <span className="flex-1">Candidate</span>
-        <span className="w-32">Overall</span>
-        <span className="w-10 text-right">Fit</span>
-        <span className="w-10 text-right">Lead</span>
-        <span className="w-10 text-right">Scen</span>
-        <span className="w-10 text-right">Team</span>
-        <span className="w-4" />
+        <span className="w-20 sm:w-32 shrink-0">Overall</span>
+        <span className="hidden md:inline w-10 text-right shrink-0">Fit</span>
+        <span className="hidden md:inline w-10 text-right shrink-0">Lead</span>
+        <span className="hidden md:inline w-10 text-right shrink-0">Scen</span>
+        <span className="hidden md:inline w-10 text-right shrink-0">Team</span>
+        <span className="w-4 shrink-0" />
       </div>
 
       {/* Cards */}

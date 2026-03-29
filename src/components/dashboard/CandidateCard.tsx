@@ -80,7 +80,7 @@ export function CandidateCard({
       isCompareSelected && 'ring-2 ring-primary/40',
     )}>
       {/* ── Collapsed row ── */}
-      <div className="flex items-center gap-4 px-6 py-4">
+      <div className="flex items-center gap-2 sm:gap-4 px-3 sm:px-6 py-3 sm:py-4">
         {/* Rank bubble */}
         <span className={cn(
           'flex items-center justify-center size-8 rounded-full text-sm font-bold shrink-0',
@@ -139,22 +139,22 @@ export function CandidateCard({
         </button>
 
         {/* Score columns */}
-        <div className="flex items-center gap-6 shrink-0">
+        <div className="flex items-center gap-3 sm:gap-6 shrink-0">
           {/* Overall with delta */}
-          <div className="w-32">
-            <div className="flex items-center gap-2">
-              <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+          <div className="w-20 sm:w-32">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden hidden sm:block">
                 <div className={cn('h-full rounded-full transition-all duration-300', scoreBarColor(ranking.overallScore))}
                   style={{ width: `${ranking.overallScore}%` }} />
               </div>
               <div className="flex items-center gap-1">
-                <span className={cn('text-sm font-bold tabular-nums w-8 text-right', scoreTextColor(ranking.overallScore))}>
+                <span className={cn('text-sm font-bold tabular-nums text-right', scoreTextColor(ranking.overallScore))}>
                   {Math.round(ranking.overallScore)}
                 </span>
                 {/* Score delta indicator */}
                 {scoreDelta !== 0 && (
                   <span className={cn(
-                    'text-[0.6rem] font-semibold tabular-nums w-8',
+                    'text-[0.6rem] font-semibold tabular-nums hidden sm:inline',
                     scoreDelta > 0 ? 'text-green-400' : 'text-red-400'
                   )}>
                     {scoreDelta > 0 ? '+' : ''}{scoreDelta.toFixed(1)}
@@ -164,10 +164,10 @@ export function CandidateCard({
             </div>
           </div>
 
-          <span className="text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.fitScore)}</span>
-          <span className="text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.leadershipScore)}</span>
-          <span className="text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.scenarioScore)}</span>
-          <span className="text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.teamFitScore)}</span>
+          <span className="hidden md:inline text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.fitScore)}</span>
+          <span className="hidden md:inline text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.leadershipScore)}</span>
+          <span className="hidden md:inline text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.scenarioScore)}</span>
+          <span className="hidden md:inline text-xs text-muted-foreground w-10 text-right tabular-nums">{Math.round(ranking.teamFitScore)}</span>
 
           {/* Compare toggle */}
           {onCompareToggle && (
@@ -207,7 +207,7 @@ export function CandidateCard({
 
       {/* ── Expanded panel ── */}
       {expanded && (
-        <div className="border-t border-border px-6 py-6 space-y-6">
+        <div className="border-t border-border px-3 py-4 sm:px-6 sm:py-6 space-y-6">
           {/* Red Flags */}
           {redFlags.length > 0 && (
             <div className="bg-red-500/5 border border-red-500/20 rounded-lg p-4 space-y-2">

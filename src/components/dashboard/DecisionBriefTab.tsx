@@ -33,22 +33,24 @@ export function DecisionBriefTab({
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-xl font-semibold text-foreground">Decision Brief</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Button
             onClick={handleExport}
             variant="default"
-            className="gap-2"
+            size="sm"
+            className="gap-2 flex-1 sm:flex-none"
           >
             <Printer className="size-4" /> Export Board Report
           </Button>
           <Button
             onClick={handleExport}
             variant="outline"
-            className="gap-2 border-border text-card-foreground hover:text-foreground"
+            size="sm"
+            className="gap-2 border-border text-card-foreground hover:text-foreground flex-1 sm:flex-none"
           >
-            <FileDown className="size-4" /> Export as PDF
+            <FileDown className="size-4" /> <span>Export PDF</span>
           </Button>
         </div>
       </div>

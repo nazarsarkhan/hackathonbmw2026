@@ -51,7 +51,7 @@ export function RoleForm({ onSubmit }: RoleFormProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-xl font-semibold text-foreground mb-1">Define the Role</h2>
           <p className="text-muted-foreground text-sm">Describe the executive position you are hiring for.</p>
@@ -60,7 +60,7 @@ export function RoleForm({ onSubmit }: RoleFormProps) {
           variant="outline"
           size="sm"
           onClick={() => setShowTemplates((v) => !v)}
-          className="gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10 hover:text-primary"
+          className="gap-1.5 text-xs border-primary/30 text-primary hover:bg-primary/10 hover:text-primary self-start sm:shrink-0"
         >
           <Wand2 className="size-3.5" />
           BMW Templates

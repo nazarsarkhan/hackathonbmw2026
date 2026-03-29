@@ -40,7 +40,7 @@ export function IdealCandidateGhost({ benchmark, rankings }: IdealCandidateGhost
     <div className={cn(
       'border-2 border-dashed border-primary/30 rounded-xl overflow-hidden bg-primary/2',
     )}>
-      <div className="flex items-center gap-4 px-6 py-4">
+      <div className="flex items-center gap-2 sm:gap-4 px-3 sm:px-6 py-3 sm:py-4">
         {/* Rank bubble — special ghost */}
         <span className="flex items-center justify-center size-8 rounded-full bg-primary/10 text-primary ring-1 ring-primary/30 text-sm shrink-0">
           <Star className="size-3.5 fill-primary" />
@@ -71,11 +71,11 @@ export function IdealCandidateGhost({ benchmark, rankings }: IdealCandidateGhost
         </div>
 
         {/* Scores */}
-        <div className="flex items-center gap-6 shrink-0">
+        <div className="flex items-center gap-3 sm:gap-6 shrink-0">
           {/* Overall */}
-          <div className="w-32">
+          <div className="w-20 sm:w-32">
             <div className="flex items-center gap-2">
-              <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+              <div className="hidden sm:block flex-1 h-2 bg-muted rounded-full overflow-hidden">
                 <div
                   className="h-full rounded-full bg-primary/60 transition-all duration-300"
                   style={{ width: `${idealOverall}%` }}
@@ -86,13 +86,11 @@ export function IdealCandidateGhost({ benchmark, rankings }: IdealCandidateGhost
               </span>
             </div>
           </div>
-          <span className="text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.fit}</span>
-          <span className="text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.leadership}</span>
-          <span className="text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.scenario}</span>
-          <span className="text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.teamFit}</span>
+          <span className="hidden md:inline text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.fit}</span>
+          <span className="hidden md:inline text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.leadership}</span>
+          <span className="hidden md:inline text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.scenario}</span>
+          <span className="hidden md:inline text-xs text-primary/70 w-10 text-right tabular-nums">{idealScores.teamFit}</span>
           {/* Spacer to align with candidate card action buttons */}
-          <div className="w-7" />
-          <div className="w-7" />
           <div className="w-4" />
         </div>
       </div>

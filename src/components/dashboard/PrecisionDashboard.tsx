@@ -68,7 +68,7 @@ export function PrecisionDashboard({ rankings, precisionMap, benchmark }: Precis
           const cal = pm.calibration;
 
           return (
-            <div key={r.candidateId} className="bg-card border border-border rounded-xl p-5 space-y-4">
+            <div key={r.candidateId} className="bg-card border border-border rounded-xl p-3 sm:p-5 space-y-4">
               {/* Card header */}
               <div className="flex items-center gap-3">
                 <span className={cn(
@@ -114,18 +114,18 @@ export function PrecisionDashboard({ rankings, precisionMap, benchmark }: Precis
                   <span className="text-xs font-medium text-muted-foreground">Bias Calibration</span>
                   <span className="text-[0.6rem] text-muted-foreground/60">(LLM positivity correction)</span>
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                   {[
                     { label: 'Role Fit',   raw: cal.fit.raw,         cal: cal.fit.calibrated,         adj: cal.fit.adjustment },
                     { label: 'Leadership', raw: cal.leadership.raw,  cal: cal.leadership.calibrated,  adj: cal.leadership.adjustment },
                     { label: 'Scenario',   raw: cal.scenario.raw,    cal: cal.scenario.calibrated,    adj: cal.scenario.adjustment },
                     { label: 'Team Fit',   raw: cal.teamFit.raw,     cal: cal.teamFit.calibrated,     adj: cal.teamFit.adjustment },
                   ].map((s) => (
-                    <div key={s.label} className="flex items-center justify-between">
-                      <span className="text-muted-foreground">{s.label}</span>
-                      <div className="flex items-center gap-1.5">
+                    <div key={s.label} className="flex items-center justify-between gap-2">
+                      <span className="text-muted-foreground shrink-0">{s.label}</span>
+                      <div className="flex items-center gap-1 sm:gap-1.5">
                         <span className="text-muted-foreground/50 tabular-nums">{s.raw}</span>
-                        <span className="text-muted-foreground/30">-&gt;</span>
+                        <span className="text-muted-foreground/30">→</span>
                         <span className="font-semibold text-foreground tabular-nums">{s.cal}</span>
                         <span className={cn('text-[0.6rem] tabular-nums', s.adj < 0 ? 'text-red-400' : 'text-green-400')}>
                           {s.adj > 0 ? '+' : ''}{s.adj}
@@ -185,7 +185,7 @@ export function PrecisionDashboard({ rankings, precisionMap, benchmark }: Precis
                     <Target className="size-3.5 text-muted-foreground" />
                     <span className="text-xs font-medium text-muted-foreground">vs Benchmark Target</span>
                   </div>
-                  <div className="grid grid-cols-2 gap-1 text-[0.65rem]">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[0.65rem]">
                     {[
                       { label: 'Fit',      actual: r.fitScore,        target: benchmark.idealScores.fit,        threshold: benchmark.gapThresholds.fit },
                       { label: 'Lead',     actual: r.leadershipScore, target: benchmark.idealScores.leadership, threshold: benchmark.gapThresholds.leadership },
